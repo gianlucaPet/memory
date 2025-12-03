@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory a 10 Livelli</title>
+    <style>
+        body { margin: 0; background: #f0f0f0; color: #333; font-family: Arial; text-align: center; }
+        #game { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .memory-grid { display: grid; grid-gap: 10px; margin: 20px; }
+        .memory-card { width: 60px; height: 60px; background: #87CEEB; border: 2px solid #333; border-radius: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.5em; }
+        .memory-card.flipped { background: #FFD700; }
+        .memory-card.matched { background: #32CD32; }
+        #message, #level-info { font-size: 1.5em; margin-top: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 1.2em; background: #8b4513; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="game">
+        <h1>Memory a 10 Livelli</h1>
+        <div id="level-info">Livello: 1</div>
+        <div class="memory-grid" id="memory-grid"></div>
+        <div id="message"></div>
+        <button id="next-level" style="display: none;" onclick="nextLevel()">Livello Successivo</button>
+    </div>
+    <script>
+        let currentLevel = 1;
+        let cards = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🦆', '🦉', '🐴', '🦄', '🐝', '🦋', '🐢'];
+        let flippedCards = [];
+        let matchedCards = [];
+        let attempts = 0;
+        let gameCards = [];
+
+        function createGrid() {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            // Dimensione griglia: 4x4 iniziale, cresce di 1 ogni 2 livelli
+            const size = 4 + Math.floor((currentLevel - 1) / 2);
+            grid.style.gridTemplateColumns = `repeat(${size}, 60px)`;
+            const totalPairs = size * size / 2;
+            gameCards = cards.slice(0, totalPairs).flatMap(card => [card, card]);
+            gameCards = gameCards.sort(() => Math.random() - 0.5);
+            gameCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('memory-card');
+                cardElement.dataset.index = index;
+                cardElement.textContent = '?';
+                cardElement.addEventListener('click', flipCard);
+                grid.appendChild(cardElement);
+            });
+            document.getElementById('level-info').textContent = `Livello: ${currentLevel}`;
+            document.getElementById('message').textContent = '';
+            document.getElementById('next-level').style.display = 'none';
+            flippedCards = [];
+            matchedCards = [];
+            attempts = 0;
+        }
+
+        function flipCard() {
+            if (flippedCards.length < 2 && !flippedCards.includes(this) && !matchedCards.includes(this.dataset.index)) {
+                this.textContent = gameCards[this.dataset.index];
+                this.classList.add('flipped');
+                flippedCards.push(this);
+                if (flippedCards.length === 2) {
+                    attempts++;
+                    if (gameCards[flippedCards[0].dataset.index] === gameCards[flippedCards[1].dataset.index]) {
+                        flippedCards.forEach(card => {
+                            card.classList.add('matched');
+                            matchedCards.push(card.dataset.index);
+                        });
+                        flippedCards = [];
+                        if (matchedCards.length === gameCards.length) {
+                            document.getElementById('message').textContent = `Hai vinto il livello ${currentLevel} in ${attempts} tentativi!`;
+                            document.getElementById('next-level').style.display = 'block';
+                        }
+                    } else {
+                        setTimeout(() => {
+                            flippedCards.forEach(card => {
+                                card.textContent = '?';
+                                card.classList.remove('flipped');
+                            });
+                            flippedCards = [];
+                        }, 1000);
+                    }
+                }
+            }
+        }
+
+        function nextLevel() {
+            if (currentLevel < 10) {
+                currentLevel++;
+                createGrid();
+            } else {
+                document.getElementById('message').textContent = "Congratulazioni! Hai completato tutti i livelli!";
+                document.getElementById('next-level').style.display = 'none';
+            }
+        }
+
+        createGrid();
+    </script>
+</body>
+</html>
